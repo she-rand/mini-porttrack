@@ -1,0 +1,29 @@
+groups:
+- name: porttrack.rules
+  rules:
+  - alert: PortTrackHighErrorRate
+    expr: (rate(porttrack_http_requests_failed_total[5m]) / rate(porttrack_http_requests_total[5m])) * 100 > 5
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High error rate detected"
+      description: "Error rate is {{ $value }}% for the last 5 minutes"
+
+  - alert: PortTrackHighResponseTime
+    expr: porttrack_http_request_duration_ms > 1000
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High response time detected"
+      description: "Average response time is {{ $value }}ms"
+
+  - alert: PortTrackServiceDown
+    expr: up{job="porttrack-api"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "PortTrack API is down"
+      description: "PortTrack API has been down for more than 1 minute"

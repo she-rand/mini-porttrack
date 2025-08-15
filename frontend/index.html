@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚢 Mini PortTrack - Puerto Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-ship"></i> Mini PortTrack</h1>
+                <p>Sistema de Gestión Portuaria - Demo DevOps</p>
+                <div class="header-stats">
+                    <div class="quick-stat">
+                        <i class="fas fa-heartbeat"></i>
+                        <span id="system-status">Verificando...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Panel de Métricas -->
+        <section class="metrics-panel">
+            <div class="metric-card ships-total">
+                <div class="metric-icon">
+                    <i class="fas fa-ship"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Barcos Totales</h3>
+                    <span class="metric-value" id="total-ships">0</span>
+                    <div class="metric-change" id="ships-change">...</div>
+                </div>
+            </div>
+
+            <div class="metric-card ships-docked">
+                <div class="metric-icon">
+                    <i class="fas fa-anchor"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Atracados</h3>
+                    <span class="metric-value" id="docked-ships">0</span>
+                    <div class="metric-change">En muelles</div>
+                </div>
+            </div>
+
+            <div class="metric-card ships-anchored">
+                <div class="metric-icon">
+                    <i class="fas fa-water"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Fondeados</h3>
+                    <span class="metric-value" id="anchored-ships">0</span>
+                    <div class="metric-change">En espera</div>
+                </div>
+            </div>
+
+            <div class="metric-card berth-util">
+                <div class="metric-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Utilización Muelles</h3>
+                    <span class="metric-value" id="berth-utilization">0%</span>
+                    <div class="metric-change" id="util-status">Normal</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contenido Principal -->
+        <div class="main-content">
+            <!-- Lista de Barcos -->
+            <section class="ships-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Barcos en Puerto</h2>
+                    <div class="section-actions">
+                        <button id="refresh-btn" class="btn-secondary" onclick="loadShips()">
+                            <i class="fas fa-sync-alt"></i> Actualizar
+                        </button>
+                        <button id="export-btn" class="btn-secondary" onclick="exportData()">
+                            <i class="fas fa-download"></i> Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <select id="status-filter" onchange="filterShips()">
+                        <option value="">Todos los estados</option>
+                        <option value="Docked">Atracados</option>
+                        <option value="Anchored">Fondeados</option>
+                        <option value="Departing">Saliendo</option>
+                        <option value="Arriving">Llegando</option>
+                    </select>
+                    <select id="type-filter" onchange="filterShips()">
+                        <option value="">Todos los tipos</option>
+                        <option value="Cargo">Carga</option>
+                        <option value="Container">Contenedores</option>
+                        <option value="Tanker">Tanque</option>
+                        <option value="Passenger">Pasajeros</option>
+                    </select>
+                </div>
+
+                <div id="ships-list" class="ships-container">
+                    <!-- Ships will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Panel de Agregar Barco -->
+            <section class="add-ship-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-plus"></i> Nuevo Barco</h2>
+                </div>
+
+                <form id="ship-form" class="ship-form">
+                    <div class="form-group">
+                        <label for="ship-name">
+                            <i class="fas fa-tag"></i> Nombre del Barco
+                        </label>
+                        <input type="text" id="ship-name" placeholder="Ej: Ocean Explorer" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ship-type">
+                            <i class="fas fa-ship"></i> Tipo de Barco
+                        </label>
+                        <select id="ship-type" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="Cargo">🚛 Carga General</option>
+                            <option value="Container">📦 Contenedores</option>
+                            <option value="Tanker">⛽ Tanque</option>
+                            <option value="Passenger">👥 Pasajeros</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ship-status">
+                            <i class="fas fa-info-circle"></i> Estado
+                        </label>
+                        <select id="ship-status" required>
+                            <option value="">Seleccionar estado</option>
+                            <option value="Arriving">🔄 Llegando</option>
+                            <option value="Anchored">⚓ Fondeado</option>
+                            <option value="Docked">🔗 Atracado</option>
+                            <option value="Departing">🚀 Saliendo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ship-berth">
+                            <i class="fas fa-map-marker-alt"></i> Muelle (Opcional)
+                        </label>
+                        <input type="text" id="ship-berth" placeholder="Ej: A1, B5, C3">
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Barco
+                    </button>
+                </form>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3><i class="fas fa-bolt"></i> Acciones Rápidas</h3>
+                    <button onclick="addSampleShips()" class="btn-outline">
+                        <i class="fas fa-magic"></i> Agregar Datos Demo
+                    </button>
+                    <button onclick="clearAllShips()" class="btn-outline danger">
+                        <i class="fas fa-trash"></i> Limpiar Todo
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Panel de Monitoreo -->
+        <section class="monitoring-panel">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-line"></i> Monitoreo del Sistema</h2>
+                <div class="monitoring-links">
+                    <a href="http://localhost:3001" target="_blank" class="monitor-link grafana">
+                        <i class="fas fa-chart-bar"></i> Grafana
+                    </a>
+                    <a href="http://localhost:9090" target="_blank" class="monitor-link prometheus">
+                        <i class="fas fa-fire"></i> Prometheus
+                    </a>
+                    <a href="/metrics" target="_blank" class="monitor-link metrics">
+                        <i class="fas fa-code"></i> Métricas Raw
+                    </a>
+                </div>
+            </div>
+
+            <div class="system-metrics">
+                <div class="metric-row">
+                    <div class="metric-item">
+                        <span class="metric-label">Uptime</span>
+                        <span class="metric-value" id="system-uptime">0s</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Requests Totales</span>
+                        <span class="metric-value" id="total-requests">0</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Tiempo Respuesta</span>
+                        <span class="metric-value" id="avg-response">0ms</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Tasa de Error</span>
+                        <span class="metric-value" id="error-rate">0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🚢 Mini PortTrack</h4>
+                    <p>Sistema de demostración DevOps</p>
+                </div>
+                <div class="footer-section">
+                    <h4>📊 Stack Tecnológico</h4>
+                    <p>Node.js • Docker • Prometheus • Grafana</p>
+                </div>
+                <div class="footer-section">
+                    <h4>🔗 Enlaces</h4>
+                    <div class="footer-links">
+                        <a href="/health" target="_blank">Health Check</a>
+                        <a href="/metrics" target="_blank">Métricas</a>
+                        <a href="https://github.com" target="_blank">GitHub</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Mini PortTrack - Demo para Portafolio DevOps</p>
+                <div class="health-indicator">
+                    <span class="indicator-dot" id="health-dot"></span>
+                    <span id="health-text">Verificando sistema...</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Cargando datos...</p>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <span id="toast-message"></span>
+            <button onclick="hideToast()">&times;</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
